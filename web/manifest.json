@@ -1,0 +1,17 @@
+{
+  "name": "LiFi Data Transmission",
+  "short_name": "LiFi App",
+  "description": "Unlimited custom text and preset Li-Fi optical transmitter for Arduino Uno",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1976D2",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

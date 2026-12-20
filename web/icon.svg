@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect x="24" y="128" width="464" height="256" rx="56" fill="#ffffff" stroke="#111111" stroke-width="24"/>
+  <path d="M80 128 H274 L228 384 H80 A56 56 0 0 1 24 328 V184 A56 56 0 0 1 80 128 Z" fill="#111111"/>
+  <text x="80" y="295" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="130" fill="#ffffff">Li</text>
+  <text x="310" y="295" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="130" fill="#111111">Fi</text>
+  <g transform="translate(256, 250)">
+    <path d="M0 -84 C-38 -84 -64 -56 -64 -20 C-64 8 -46 28 -34 46 C-28 56 -24 64 -24 72 H24 C24 64 28 56 34 46 C46 28 64 8 64 -20 C64 -56 38 -84 0 -84 Z" fill="#039BE5"/>
+    <rect x="-20" y="76" width="40" height="12" rx="5" fill="#0277BD"/>
+    <rect x="-15" y="92" width="30" height="10" rx="5" fill="#0277BD"/>
+  </g>
+</svg>

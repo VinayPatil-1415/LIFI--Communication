@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_about"
+        android:title="About this application"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_toggle_mode"
+        android:title="Switch Mode (Unlimited / 10-Word)"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_test_torch"
+        android:title="Test Torch (500ms)"
+        app:showAsAction="never" />
+</menu>

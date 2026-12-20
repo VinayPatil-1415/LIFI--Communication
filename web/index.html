@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#030712" />
+  <title>Li-Fi Photonics Studio — Optical Data Transmission</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full-HD Reactive Photon & Optical Grid Background -->
+  <canvas id="bgCanvas" class="bg-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-glow glow-cyan" aria-hidden="true"></div>
+  <div class="ambient-glow glow-violet" aria-hidden="true"></div>
+
+  <!-- Hidden Active Video Sink (CRITICAL for Android Chrome Camera2 Torch reliability) -->
+  <video id="torchVideoSink" class="torch-video-sink" autoplay muted playsinline aria-hidden="true"></video>
+
+  <!-- Holographic Boot Sequence Overlay -->
+  <div id="bootOverlay" class="boot-overlay" role="presentation">
+    <div class="boot-core">
+      <div class="boot-rings">
+        <span class="ring r1"></span>
+        <span class="ring r2"></span>
+        <span class="ring r3"></span>
+        <svg class="boot-logo" viewBox="0 0 80 80" width="64" height="64">
+          <circle cx="40" cy="40" r="34" fill="none" stroke="url(#bootGrad)" stroke-width="2.5" stroke-dasharray="14 8"/>
+          <path d="M40 16 C29 16 21 24 21 35 C21 43 26 49 30 54 C32 57 33 60 33 62 H47 C47 60 48 57 50 54 C54 49 59 43 59 35 C59 24 51 16 40 16 Z" fill="url(#bootGrad)"/>
+          <rect x="34" y="65" width="12" height="3.5" rx="1.7" fill="#38BDF8"/>
+          <defs>
+            <linearGradient id="bootGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38BDF8"/>
+              <stop offset="50%" stop-color="#818CF8"/>
+              <stop offset="100%" stop-color="#F472B6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="boot-title">LI-FI PHOTONICS STUDIO</div>
+      <div class="boot-sub">INITIALIZING OPTICAL PULSE MODULATOR &amp; HARDWARE SYNC</div>
+      <div class="boot-bar"><div class="boot-bar-fill"></div></div>
+      <button id="skipBootBtn" class="boot-skip" type="button">Tap to enter</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Futuristic HUD Header -->
+    <header class="hud-header">
+      <div class="brand-cluster">
+        <div class="brand-orb" id="headerOrb">
+          <svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true">
+            <circle cx="24" cy="24" r="21" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="1.5" stroke-dasharray="6 4"/>
+            <path d="M24 9 C17.5 9 12.5 14 12.5 20.5 C12.5 25 15.5 28.8 18 32 C19.2 33.8 19.6 35.5 19.6 37 H28.4 C28.4 35.5 28.8 33.8 30 32 C32.5 28.8 35.5 25 35.5 20.5 C35.5 14 30.5 9 24 9 Z" fill="url(#hdrBulbGrad)"/>
+            <rect x="20" y="39" width="8" height="2.6" rx="1.3" fill="#38BDF8"/>
+            <defs>
+              <linearGradient id="hdrBulbGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#67E8F9"/>
+                <stop offset="100%" stop-color="#3B82F6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="app-title">Li-Fi Photonics</h1>
+            <span class="version-chip">v3.0 HD</span>
+          </div>
+          <p class="brand-subtitle">Arduino Uno Optical Pulse-Width Transmitter</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="live-badge" id="systemBadge">
+          <span class="live-dot" id="systemDot"></span>
+          <span id="systemBadgeText">OPTICAL LINK READY</span>
+        </div>
+
+        <button id="soundToggleBtn" class="hud-icon-btn" type="button" title="Toggle Optical Synth Audio" aria-pressed="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path id="soundWave1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path id="soundWave2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <span class="btn-label">SFX</span>
+        </button>
+
+        <button id="serialConnectBtn" class="hud-icon-btn" type="button" title="Connect Arduino Uno via USB Serial (Chrome Desktop)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            <rect x="9" y="9" width="6" height="6"></rect>
+            <line x1="9" y1="1" x2="9" y2="4"></line>
+            <line x1="15" y1="1" x2="15" y2="4"></line>
+            <line x1="9" y1="20" x2="9" y2="23"></line>
+            <line x1="15" y1="20" x2="15" y2="23"></line>
+          </svg>
+          <span class="btn-label" id="serialBtnText">USB RX</span>
+        </button>
+
+        <button id="aboutBtn" class="hud-icon-btn accent" type="button" title="Hardware Guide, Circuit & 10-Word Presets">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span class="btn-label">Guide</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Secure Context Banner (shown only on non-HTTPS LAN where Chrome blocks Rear Camera Torch) -->
+    <div id="httpWarnBanner" class="warn-banner hidden">
+      <div class="warn-content">
+        <span class="warn-tag">TORCH NOTICE</span>
+        <span>Browser opened on insecure HTTP LAN — Chrome blocks rear camera flash on plain HTTP. Use <strong>Screen Flash</strong> now, or run <code>python server.py --https</code> / <code>adb reverse tcp:8000 tcp:8000</code> for Rear Camera Flash.</span>
+      </div>
+      <button id="dismissWarnBtn" class="warn-close" type="button" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <!-- Main 3-Column Full-HD Command Workspace -->
+    <main class="dashboard-grid">
+      <!-- LEFT COLUMN: Transmitter Command Console -->
+      <section class="glass-panel panel-controls" aria-label="Transmitter Controls">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <span class="panel-kicker">01 // MODULATOR</span>
+            <h2 class="panel-title">Optical Transmitter</h2>
+          </div>
+          <div class="segmented-switch" role="group" aria-label="Transmission Mode">
+            <button id="modeUnlimitedBtn" class="seg-btn active" type="button">Unlimited</button>
+            <button id="modeLegacyBtn" class="seg-btn" type="button">10-Word</button>
+          </div>
+        </div>
+
+        <!-- Glowing Input Card -->
+        <div class="tx-input-box">
+          <div class="tx-input-top">
+            <label for="messageInput" class="input-label">PAYLOAD DATA</label>
+            <span id="charCountBadge" class="char-badge">5 / 64 chars</span>
+          </div>
+          <div class="input-row">
+            <input
+              id="messageInput"
+              type="text"
+              class="message-input"
+              value="hello"
+              maxlength="64"
+              placeholder="Type any word, number, or sentence..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button id="clearInputBtn" class="clear-btn" type="button" title="Clear input">&times;</button>
+          </div>
+          <div class="payload-metrics">
+            <span id="metricBytes">5 bytes</span>
+            <span class="dot-sep">&bull;</span>
+            <span id="metricPulses">42 optical pulses</span>
+            <span class="dot-sep">&bull;</span>
+            <span id="metricEta">~14.2s ETA</span>
+          </div>
+        </div>
+
+        <!-- Quick Presets (Unlimited Samples OR 10-Word Legacy Presets) -->
+        <div class="presets-section">
+          <div class="presets-header">
+            <span id="presetsTitle">Quick Demo Payloads</span>
+            <span id="presetsSketchHint" class="sketch-tag">lifi_unlimited_receiver.ino</span>
+          </div>
+          <div id="presetChips" class="preset-chips"></div>
+        </div>
+
+        <!-- Primary Launch Button + Loop Demo -->
+        <div class="launch-row">
+          <button id="sendBtn" class="send-hero-btn" type="button">
+            <span class="send-btn-glow"></span>
+            <span class="send-btn-content">
+              <svg id="sendBtnIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+              <span id="sendBtnText">TRANSMIT OPTICAL DATA</span>
+            </span>
+          </button>
+
+          <button id="loopToggleBtn" class="loop-btn" type="button" title="Continuously loop transmission for mini-project demo" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            <span>Loop</span>
+          </button>
+        </div>
+
+        <!-- Live Transmission Progress & Status -->
+        <div class="status-card" id="statusCard">
+          <div class="status-top">
+            <div class="pulse-indicator">
+              <span id="pulseDot" class="pulse-dot"></span>
+              <span id="statusText" class="status-text" aria-live="polite">Ready to transmit</span>
+            </div>
+            <span id="progressPct" class="progress-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+          <div class="pulse-meta-row">
+            <span id="pulseLabel">Idle &mdash; Waiting for payload</span>
+            <span id="elapsedLabel">0.0s</span>
+          </div>
+        </div>
+
+        <!-- Hardware Emitter & Optical Timing Deck -->
+        <div class="hw-deck">
+          <div class="hw-group">
+            <div class="hw-label">LIGHT EMITTER SOURCE</div>
+            <div class="chip-select" id="emitterGroup">
+              <button class="choice-chip active" data-emitter="auto" type="button">Auto Torch</button>
+              <button class="choice-chip" data-emitter="torch" type="button">Rear Torch</button>
+              <button class="choice-chip" data-emitter="screen" type="button">Screen Flash</button>
+            </div>
+          </div>
+
+          <div class="hw-group">
+            <div class="hw-label">
+              <span>PULSE TIMING PROFILE</span>
+              <span id="activeProfileNote" class="hw-subnote">Auto: Torch-Safe Pro for Flash</span>
+            </div>
+            <div class="chip-select" id="profileGroup">
+              <button class="choice-chip active" data-profile="auto" type="button">Auto Smart</button>
+              <button class="choice-chip" data-profile="torch_safe" type="button">Torch-Safe (130/330ms)</button>
+              <button class="choice-chip" data-profile="fast" type="button">Fast (70/190ms)</button>
+            </div>
+          </div>
+
+          <div class="hw-actions-row">
+            <button id="testFlashBtn" class="tool-btn" type="button">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+              </svg>
+              <span>Test Flash (500ms)</span>
+            </button>
+            <button id="calibrateTorchBtn" class="tool-btn" type="button">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+              </svg>
+              <span>Calibrate Rear Torch</span>
+            </button>
+          </div>
+
+          <div id="torchDiagLine" class="torch-diag">
+            Torch Status: <strong id="torchDiagText">Standby (probe on send or calibrate)</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER COLUMN: Live Photonics Visualizer + Oscilloscope + Arduino LCD Twin -->
+      <section class="glass-panel panel-visualizer" aria-label="Optical Link Visualization">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <span class="panel-kicker">02 // PHOTONICS LINK</span>
+            <h2 class="panel-title">Live Optical Channel &amp; Digital Twin</h2>
+          </div>
+          <div class="signal-pill" id="signalStatePill">IDLE // 0 mW</div>
+        </div>
+
+        <!-- 3D-Styled Transmitter -> Laser Beam -> Arduino LDR Stage -->
+        <div class="link-stage" id="linkStage">
+          <!-- Emitter Node -->
+          <div class="node-card emitter-node" id="emitterNode">
+            <div class="node-ring r-outer"></div>
+            <div class="node-ring r-inner"></div>
+            <div class="logo-emblem" id="logoWrap">
+              <svg class="lifi-emblem-svg" viewBox="0 0 120 120" width="76" height="76">
+                <circle cx="60" cy="60" r="54" fill="rgba(15,23,42,0.85)" stroke="rgba(56,189,248,0.4)" stroke-width="2"/>
+                <path id="emblemBulb" d="M60 22 C44 22 33 33 33 48 C33 59 40 67 45 74 C48 79 49 83 49 86 H71 C71 83 72 79 75 74 C80 67 87 59 87 48 C87 33 76 22 60 22 Z" fill="#0EA5E9"/>
+                <rect x="51" y="89" width="18" height="4.5" rx="2.2" fill="#38BDF8"/>
+                <rect x="54" y="96" width="12" height="4" rx="2" fill="#0284C7"/>
+              </svg>
+            </div>
+            <span class="node-title">TX EMITTER</span>
+            <span class="node-sub" id="emitterNodeSub">Rear Camera LED</span>
+          </div>
+
+          <!-- Real-Time Optical Photon Beam Canvas -->
+          <div class="beam-corridor">
+            <canvas id="beamCanvas" class="beam-canvas"></canvas>
+            <div class="beam-telemetry">
+              <span id="beamPacketTag">CARRIER READY</span>
+            </div>
+          </div>
+
+          <!-- Receiver Node (LDR + Arduino Uno) -->
+          <div class="node-card receiver-node" id="receiverNode">
+            <div class="ldr-sensor-graphic" id="ldrGraphic">
+              <svg viewBox="0 0 100 100" width="72" height="72">
+                <rect x="14" y="24" width="72" height="52" rx="10" fill="#0F172A" stroke="#334155" stroke-width="2"/>
+                <!-- GL5528 Photoresistor -->
+                <circle cx="50" cy="46" r="18" fill="#78350F" stroke="#F59E0B" stroke-width="2"/>
+                <path d="M36 42 Q43 36 50 42 T64 42 M36 50 Q43 44 50 50 T64 50" fill="none" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round"/>
+                <!-- Pins -->
+                <line x1="34" y1="76" x2="34" y2="90" stroke="#94A3B8" stroke-width="3"/>
+                <line x1="50" y1="76" x2="50" y2="90" stroke="#94A3B8" stroke-width="3"/>
+                <line x1="66" y1="76" x2="66" y2="90" stroke="#94A3B8" stroke-width="3"/>
+                <circle cx="76" cy="34" r="3.5" fill="#10B981" id="ldrLedIndicator"/>
+              </svg>
+            </div>
+            <span class="node-title">ARDUINO UNO</span>
+            <span class="node-sub">Pin D2 LDR RX</span>
+          </div>
+        </div>
+
+        <!-- High-FPS Digital Phosphor Oscilloscope -->
+        <div class="scope-box">
+          <div class="scope-header">
+            <span class="scope-title">OPTICAL PULSE OSCILLOSCOPE (REAL-TIME)</span>
+            <div class="scope-legend">
+              <span class="leg start">START</span>
+              <span class="leg b0">BIT 0</span>
+              <span class="leg b1">BIT 1</span>
+              <span class="leg end">END</span>
+            </div>
+          </div>
+          <canvas id="scopeCanvas" class="scope-canvas"></canvas>
+        </div>
+
+        <!-- Realistic 16x2 I2C LCD Digital Twin -->
+        <div class="lcd-module">
+          <div class="lcd-bezel">
+            <div class="lcd-screw tl"></div>
+            <div class="lcd-screw tr"></div>
+            <div class="lcd-screw bl"></div>
+            <div class="lcd-screw br"></div>
+            <div class="lcd-top-label">
+              <span>16&times;2 I2C LCD DIGITAL TWIN (0x27)</span>
+              <span id="lcdSyncMode">SIMULATED MIRROR</span>
+            </div>
+            <div class="lcd-screen" id="lcdScreen">
+              <div class="lcd-row" id="lcdRow0">Li-Fi Ready     </div>
+              <div class="lcd-row" id="lcdRow1">Torch+Screen OK </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Bitstream Frame Inspector + Timing + History -->
+      <section class="glass-panel panel-telemetry" aria-label="Bitstream and Telemetry">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <span class="panel-kicker">03 // TELEMETRY</span>
+            <h2 class="panel-title">Bitstream &amp; Protocol Log</h2>
+          </div>
+          <div class="tab-switch" role="tablist">
+            <button id="tabBitstreamBtn" class="tab-btn active" type="button" role="tab" aria-selected="true">Frames</button>
+            <button id="tabHistoryBtn" class="tab-btn" type="button" role="tab" aria-selected="false">History</button>
+            <button id="tabSerialBtn" class="tab-btn" type="button" role="tab" aria-selected="false">Serial</button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Live Bitstream Inspector -->
+        <div id="tabBitstream" class="tab-pane active">
+          <div class="protocol-specs" id="protocolSpecs">
+            <!-- Populated dynamically by JS -->
+          </div>
+          <div class="bitstream-header">
+            <span>PACKET BITSTREAM ENCODING</span>
+            <span id="bitstreamSummary">42 pulses</span>
+          </div>
+          <div id="bitstreamGrid" class="bitstream-grid">
+            <!-- Dynamic byte/bit cards -->
+          </div>
+        </div>
+
+        <!-- Tab 2: Transmission History -->
+        <div id="tabHistory" class="tab-pane hidden">
+          <div class="history-top">
+            <span>Recent Optical Transmissions</span>
+            <button id="clearHistoryBtn" class="mini-action-btn" type="button">Clear</button>
+          </div>
+          <div id="historyList" class="history-list">
+            <div class="empty-state">No transmissions recorded yet. Send a message to see live telemetry!</div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Arduino USB Web Serial Console -->
+        <div id="tabSerial" class="tab-pane hidden">
+          <div class="serial-bar">
+            <span id="serialStatusText">Not connected (9600 baud USB)</span>
+            <button id="serialConnectBtn2" class="mini-action-btn" type="button">Connect</button>
+          </div>
+          <pre id="serialConsole" class="serial-console">Connect Arduino Uno via USB (Desktop Chrome/Edge) to inspect live pulse widths (P:ms) and decoded messages directly from your hardware.</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Screen Flash Emitter Overlay -->
+  <div id="screenFlashOverlay" class="screen-flash-overlay hidden">
+    <div class="flash-reticle">
+      <div class="reticle-ring"></div>
+      <div class="reticle-text">POINT SCREEN AT LDR SENSOR</div>
+      <div id="flashOverlayProgress" class="reticle-pct">0%</div>
+      <div id="flashOverlayStep" class="reticle-step">Initializing...</div>
+      <button id="cancelFlashBtn" class="cancel-flash-btn" type="button">STOP TRANSMISSION</button>
+    </div>
+  </div>
+
+  <!-- Hardware Guide, Wiring & Legacy Presets Modal -->
+  <div id="aboutBackdrop" class="dialog-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="guide-dialog">
+      <div class="guide-header">
+        <div>
+          <span class="panel-kicker">MINIPROJECT DOCUMENTATION</span>
+          <h2 id="aboutTitle" class="guide-title">Li-Fi Hardware &amp; Protocol Guide</h2>
+        </div>
+        <button id="aboutCloseX" class="guide-close-x" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="guide-body">
+        <div class="guide-card">
+          <h3>Why Rear Camera Flash Works Now</h3>
+          <p>
+            Mobile screens switch instantaneously, whereas Android Chrome rear camera LEDs have Camera2 HAL latency and saturate CdS LDR modules.
+            This studio attaches an active video stream sink for reliable torch activation and uses a <strong>Torch-Safe Pro</strong> frame (<code>START=950ms</code>, <code>BIT0=130ms</code>, <code>BIT1=330ms</code>, <code>GAP=220ms</code>) paired with <code>18ms</code> optical debouncing in <code>lifi_unlimited_receiver.ino</code>.
+          </p>
+        </div>
+
+        <div class="guide-grid-2">
+          <div class="guide-card">
+            <h3>Arduino Uno Wiring</h3>
+            <ul class="wiring-list">
+              <li><strong>LDR Module DO</strong> &rarr; Arduino Pin <code>D2</code></li>
+              <li><strong>LDR VCC / GND</strong> &rarr; <code>5V</code> / <code>GND</code></li>
+              <li><strong>I2C LCD SDA</strong> &rarr; Arduino <code>A4</code></li>
+              <li><strong>I2C LCD SCL</strong> &rarr; Arduino <code>A5</code></li>
+              <li><strong>I2C Address</strong> &rarr; <code>0x27</code> (or <code>0x3F</code>)</li>
+            </ul>
+          </div>
+
+          <div class="guide-card">
+            <h3>Best Mini-Project Tips</h3>
+            <ul class="wiring-list">
+              <li>Keep phone flash <strong>OFF</strong> during the 2s calibration.</li>
+              <li>Hold rear flash <strong>4&ndash;12 cm</strong> from the LDR sensor.</li>
+              <li>Adjust LDR blue potentiometer so LED turns ON only when flashed.</li>
+              <li>Upload updated <code>lifi_unlimited_receiver.ino</code> for Torch-Safe + Fast auto-detection.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="guide-card">
+          <h3>10-Word Legacy Mode Presets (tap to load)</h3>
+          <ol class="about-list" id="aboutPresetList"></ol>
+        </div>
+      </div>
+
+      <div class="guide-footer">
+        <span class="guide-foot-note">Li-Fi Photonics Studio &bull; Dual-Profile Optical Protocol</span>
+        <button id="aboutOkBtn" class="dialog-ok-btn" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

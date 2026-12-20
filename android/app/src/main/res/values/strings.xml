@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LiFi Data Transmission</string>
+    <string name="send">Send</string>
+    <string name="stop">Stop</string>
+    <string name="hint_unlimited">Type any message…</string>
+    <string name="hint_legacy">Enter one of 10 preset words…</string>
+    <string name="about_title">About this application</string>
+    <string name="ok">OK</string>
+</resources>
