@@ -42,10 +42,22 @@ python server.py
 
 ## Optical Pulse Protocol (`lifi_unlimited_receiver.ino`)
 
+The Arduino receiver auto-detects both **Fast/Screen** (`START` = 380 ms) and **Torch-Safe Pro** (`START` = 950 ms) frames, with `18 ms` optical edge debouncing to eliminate LM393 comparator chatter on intense rear camera LEDs.
+
+### Torch-Safe Pro (Auto-selected for Web Rear Camera Flash)
+| Signal | App Flash Duration | Arduino Accepted Range |
+|---|---|---|
+| Flicker / bounce | — | `< 30 ms` (18 ms debounce) |
+| `START_TORCH` | `950 ms` ON / `220 ms` OFF | `780 – 1250 ms` |
+| Bit `0` | `130 ms` ON / `220 ms` OFF | `45 – 225 ms` |
+| Bit `1` | `330 ms` ON / `220 ms` OFF | `226 – 460 ms` |
+| `END` frame | `620 ms` ON | `461 – 770 ms` |
+
+### Fast / Screen Profile (Screen Flash & Native Kotlin APK)
 | Signal | App Flash Duration | Arduino Accepted Range |
 |---|---|---|
 | Flicker ignore | — | `< 30 ms` |
+| `START_FAST` | `380 ms` ON / `100 ms` OFF | `280 – 460 ms` |
 | Bit `0` | `70 ms` ON / `100 ms` OFF | `30 – 125 ms` |
-| Bit `1` | `190 ms` ON / `100 ms` OFF | `126 – 280 ms` |
-| `START` frame | `380 ms` ON / `100 ms` OFF | `281 – 480 ms` |
-| `END` frame | `560 ms` ON | `481 – 800 ms` |
+| Bit `1` | `190 ms` ON / `100 ms` OFF | `126 – 279 ms` |
+| `END` frame | `560 ms` ON | `461 – 770 ms` |
